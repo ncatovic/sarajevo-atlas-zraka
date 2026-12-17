@@ -82,6 +82,14 @@ Atlas koristi javna mjerenja FHMZ-a bez API ključa. Sve u direktoriju `dist/cli
 
 Nakon `git add` pokreni `npm test`. U kloniranom repozitoriju test provjerava putanje i sadržaj pripremljen za commit, uključujući generisani kod. Prepoznaje česte obrasce pristupnih podataka, ali ne može otkriti svaku tajnu. Prije slanja pregledaj i `git diff --cached`.
 
+## Licenca i doprinosi
+
+Slobodno podijeli, izmijeni ili koristi izvorni kod Atlasa i njegovu dokumentaciju, uključujući u komercijalnim projektima. Zadrži obavijest o autorskim pravima i tekst [MIT licence](LICENSE) u kopijama i značajnim dijelovima koda.
+
+Arhiva mjerenja, satelitski snimci, podaci o reljefu, objekti, kartografski podaci, fontovi i biblioteke drugih autora zadržavaju svoje uslove korištenja. Pri dijeljenju karte i snimaka ekrana sačuvaj oznake izvora navedene ispod.
+
+Izmjene prihvatamo **isključivo putem pull requesta** prema grani `main`. U [uputama za doprinos](CONTRIBUTING.md) opisani su postupak, provjere i način prijave sigurnosnog problema.
+
 ## Izvori i prava korištenja
 
 - [FHMZ FBiH](https://zrak.fhmzbih.gov.ba/rpt_data_pollutant.htm) · [satna očitanja](https://zrak.fhmzbih.gov.ba/rpt_data_at.htm) · [meteorološki podaci](https://zrak.fhmzbih.gov.ba/meteo_data.htm)
