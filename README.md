@@ -70,6 +70,12 @@ Pri otvaranju i svakih 15 minuta dok je stranica vidljiva, aplikacija provjerava
 
 `npm run build` ponovo generiše [dist/server/index.js](dist/server/index.js) iz HTML-a i izvornog koda Workera. Za vlastiti hosting posluži statičke datoteke iz `dist/client` i poveži `/api/sati` s Workerom na istoj domeni. Statički hosting bez API-ja podržava samo ugrađenu arhivu. Privatna konfiguracija hostinga nije uključena.
 
+## Sigurnost
+
+Atlas koristi javna mjerenja FHMZ-a bez API ključa. Sve u direktoriju `dist/client` dostupno je pregledniku. Pristupne podatke za eventualne nove izvore čuvaj u postavkama servera i koristi ih samo u Workeru.
+
+Nakon `git add` pokreni `npm test`. U kloniranom repozitoriju test provjerava putanje i sadržaj pripremljen za commit, uključujući generisani kod. Prepoznaje česte obrasce pristupnih podataka, ali ne može otkriti svaku tajnu. Prije slanja pregledaj i `git diff --cached`.
+
 ## Izvori i prava korištenja
 
 - [FHMZ FBiH](https://zrak.fhmzbih.gov.ba/rpt_data_pollutant.htm) · [satna očitanja](https://zrak.fhmzbih.gov.ba/rpt_data_at.htm) · [meteorološki podaci](https://zrak.fhmzbih.gov.ba/meteo_data.htm)

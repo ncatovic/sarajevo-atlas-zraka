@@ -27,10 +27,7 @@ async function snapshot(day,now){
   if(!Array.isArray(row))continue;
   const [t,v]=row;if(valid(t)&&Number.isFinite(v)&&v>-300&&v<=360&&(k===0||v>=0))weather.push([Date.parse(t+'Z')/36e5,k,v]);
  }
- if(!records.size){
-  const diagnostics=lists.map(l=>l.status==='fulfilled'?'rows '+l.value.length:String(l.reason?.message||'missing').replace(/https?:[^ ]+/g,'').slice(0,85));
-  throw Object.assign(new Error('Nema podataka'),{diagnostics})
- }
+ if(!records.size)throw Error('Nema podataka');
  return {records:[...records.values()],weather,asOf:now};
 }
 export default {async fetch(request,env){
@@ -43,5 +40,8 @@ export default {async fetch(request,env){
  try{
   if(!recent||recent.date!==date||Date.now()-recent.time>300000)recent={date,time:Date.now(),data:await snapshot(date,now)};
   return Response.json(recent.data,{headers:{'Cache-Control':'private,max-age=120'}});
- }catch(e){console.warn('FHMZ',date,e.diagnostics||e.name);return Response.json({error:'FHMZ trenutno nije dostupan',datum:date,izvori:e.diagnostics||e.name},{status:503})}
+ }catch{
+  return Response.json({error:'FHMZ trenutno nije dostupan',datum:date},
+   {status:503,headers:{'Cache-Control':'no-store'}});
+ }
 }};

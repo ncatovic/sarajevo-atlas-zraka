@@ -7,3 +7,26 @@
 node_modules/
 .DS_Store
 *.log
+
+# Lokalni pristupni podaci i sigurnosne kopije
+.sites-checkout/
+.npmrc
+.netrc
+.ssh/
+.aws/
+.secrets/
+secrets.json
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.kdbx
+*.sqlite*
+*.har
+*.tar
+*.tar.gz
+*.zip
+*.bak

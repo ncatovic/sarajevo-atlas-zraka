@@ -31,3 +31,26 @@ test('Karta, reljef, godišnja arhiva i API', async t => {
   assert.equal(raw(last, 0, 0), true);
   assert.equal(read(evening, 0, 0), 476.5);
 });
+
+test('API ne vraća interne greške izvora ni privatna zaglavlja', async t => {
+  const api = (await import('../dist/server/index.js')).default;
+  const original = globalThis.fetch;
+  t.after(() => { globalThis.fetch = original });
+  const sent = [];
+  globalThis.fetch = async (_url, options) => {
+    sent.push(new Headers(options.headers));
+    throw new Error('Interni detalji koji se ne smiju objaviti');
+  };
+  const req = new Request('https://example.invalid/api/sati?datum=2026-12-17',
+    { headers: { Authorization: 'test', Cookie: 'test=1' } });
+  const response = await api.fetch(req, {});
+  assert.ok(sent.length > 0);
+  for (const headers of sent) {
+    assert.equal(headers.has('authorization') || headers.has('cookie'), false);
+  }
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await response.json(), {
+    error: 'FHMZ trenutno nije dostupan', datum: '2026-12-17'
+  });
+});
