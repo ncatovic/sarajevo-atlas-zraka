@@ -1,0 +1,100 @@
+#phoneTools { display:none }
+@media(max-width:900px){
+ header>nav,main>#headline,main>#controls,main>#key,main>footer>#relief,main>aside>#scenario,main>aside>#health{display:none!important}
+ :root{--nav:52px;--edge:12px}
+ header{padding:0 var(--edge);gap:6px}
+ header>svg{width:28px}
+ header h1{font-size:17px}
+ header h1 span{display:none}
+ #phoneTools{margin-left:auto;display:flex;align-items:center;gap:5px}
+ #phonePlay{width:33px;height:33px;border-radius:50%;background:var(--mint);color:#0b2330}
+ #phonePlay svg{width:16px;height:16px}
+ #phoneTime{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-height:44px;padding:0 9px;border-radius:10px;line-height:1.28;font-variant-numeric:tabular-nums}
+ #phoneTime[aria-expanded=true]{background:#164044}
+ #shortDay{font-size:12px;color:#c4d4df}
+ #shortTime{font-size:15px;color:var(--mint);display:flex;align-items:center;gap:7px}
+ .delayed #shortTime{color:#ffc986}
+ #shortTime:after{content:'';width:5px;height:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px)}
+ #phoneTime[aria-expanded=true] #shortTime:after{transform:rotate(225deg)}
+ #menuToggle{width:40px;height:42px;border-radius:10px}
+ main{height:calc(100dvh - var(--nav));display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+ #view{position:relative;flex:1;min-height:0;overflow:hidden}
+ .vignette{background:linear-gradient(#07121f42,transparent 24%,transparent 78%,#0c1824)}
+ main aside.glass{position:relative;inset:auto;margin:0 var(--edge);flex:none;width:auto;display:block;padding:10px 14px 8px}
+ main .sample{margin:6px 0 0;padding:0;border:0;display:flex}
+ main .sample strong{font-size:22px;line-height:1.24}
+ main .sample>div{display:flex;flex-direction:column;gap:1px}
+ main .sample>div:last-child{align-items:flex-end}
+ main .sample small,main .sub{display:block;font-size:12px}
+ #presets button{font-size:12px;min-height:25px;flex:1}
+ #presets button:first-child{justify-content:start}
+ #presets button:last-child{justify-content:end}
+ main .slider{margin:1px -4px 0}
+ #height{height:30px}
+ #height::-webkit-slider-thumb{width:20px;height:20px;margin-top:-8px}
+ #species{min-height:31px}
+ #location{font-size:16px;max-width:min(46vw,230px);min-height:31px}
+ #profile,#collapse,#hint,#reading{display:none}
+ #playbar{display:none;position:relative;inset:auto;order:-1;flex:none;margin:5px var(--edge) 0;height:56px}
+ .showTime #playbar{display:flex;padding-left:29px;gap:28px}
+ #playbar #play{display:none}
+ main footer{position:static;justify-content:center;padding:5px 0 6px;font-size:11px;line-height:1.2}
+ #flash{z-index:10;top:14px;font-size:13px}
+ .pin span{font-size:12px;line-height:19px;padding:3px 6px;gap:4px}
+ .pin span b{font-size:12px;font-weight:750;letter-spacing:-.15px}
+ #phoneMenu{position:fixed;inset:0 0 0 auto;margin:0;border:0;border-left:var(--border);border-radius:0;width:min(390px,96vw);height:100dvh;max-height:none;max-width:none;overscroll-behavior:contain;overflow:auto}
+ #phoneMenu .dialogtop{background:#0d1d2c;padding:10px 16px;position:sticky;top:0;z-index:6;min-height:56px}
+ #phoneMenu #doneMenu{padding:9px 10px;color:var(--mint);background:#14383e;border-radius:9px}
+ .menuBody{padding:0 16px calc(20px + env(safe-area-inset-bottom,0px))}
+ .menuBody section{padding:14px 0;border-bottom:var(--border)}
+ .menuBody section:last-child{border:0}
+ .menuBody h3{font-size:15px;margin:0 0 10px}
+ #phoneMenu #headline,#phoneMenu #controls,#phoneMenu #wide,#phoneMenu #layers,#phoneMenu #key{position:static;inset:auto;transform:none;width:100%;pointer-events:auto}
+ #phoneMenu #headline{text-shadow:none}
+ #phoneMenu #date{display:none}
+ #phoneMenu #descr,#phoneMenu #wx{display:block;font-size:13px;margin-top:5px}
+ #phoneMenu #cal{gap:4px;justify-content:space-between}
+ #phoneMenu #cal button{min-height:36px}
+ #phoneMenu #cal .dayBox{flex:1}
+ #phoneMenu #cal .dayBox #day{width:100%;height:35px;min-width:0}
+ #phoneMenu #cal #live{font-size:12px;white-space:nowrap}
+ #phoneMenu .modes{width:100%;margin-bottom:10px}
+ #phoneMenu .modes button:not(#whyRide){flex:1;min-height:34px}
+ #phoneMenu #wide{height:35px;font-size:14px;margin-top:10px}
+ #phoneMenu #controls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+ #phoneMenu #controls .stack{display:flex;grid-column:span 2;overflow:hidden}
+ #phoneMenu #controls .stack button+button{border:none;border-left:var(--border)}
+ #phoneMenu #controls button,#phoneMenu #controls #north{width:100%;height:44px}
+ #phoneMenu #controls #layers{grid-column:1/-1;max-height:none;padding:6px 12px;overflow:visible}
+ #phoneMenu #controls #layers label{font-size:14px;height:42px}
+ #phoneMenu #relief{min-height:36px;margin-top:6px;font-size:14px}
+ #phoneMenu #scenario{display:flex;width:100%;gap:5px}
+ #phoneMenu #scenario select{font-size:13px;height:38px;max-width:54%}
+ #phoneMenu #health{display:flex;min-height:40px;margin-top:6px}
+ #phoneMenu #key{display:block;margin:10px 0 0}
+ #phoneMenu nav{display:grid;grid-template-columns:1fr;gap:6px}
+ #phoneMenu nav button,#phoneMenu #info,#phoneMenu #advice{border:var(--border);border-radius:10px;width:100%;justify-content:flex-start;height:44px;padding:0 12px}
+ #phoneMenu nav button span,#phoneMenu #advice i{display:inline;font-size:15px}
+}
+@media(max-width:900px) and (max-height:660px){
+ :root{--nav:46px;--edge:10px}
+ main aside.glass{padding:6px 12px 4px}
+ main .sample{margin-top:1px}
+ main .sample strong{font-size:20px}
+ #height{height:25px}
+ #presets button{min-height:21px}
+ #location{min-height:28px}
+}
+@media(max-width:900px) and (max-height:485px) and (orientation:landscape){
+ main{display:grid;grid-template-columns:minmax(0,1fr) min(42%,295px);grid-template-rows:minmax(0,1fr) auto;align-items:center}
+ main #view{height:100%;grid-area:1/1/2/2}
+ main aside.glass{grid-area:1/2/2/3;margin:0 9px 0 0}
+ main footer{grid-area:2/1/3/3}
+ .showTime #playbar{position:absolute;left:5px;right:min(43%,300px);bottom:27px;z-index:5}
+ #location{max-width:110px}
+}
+@media(max-width:355px){
+ header{gap:5px}header>svg{width:24px}header h1{font-size:15px}
+ #phoneTime{padding:0 4px}#phoneTools{gap:4px}#menuToggle{width:32px}
+ #phoneMenu #cal .dayBox #day{width:95px}#phoneMenu #cal #live{font-size:11px;padding:0 5px}
+}

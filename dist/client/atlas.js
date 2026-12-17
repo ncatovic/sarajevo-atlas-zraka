@@ -169,8 +169,51 @@ async function loadBuildings(){
 }
 $('sat').onchange=async()=>{if(!$('sat').checked&&!classic){classic=await loader.loadAsync('relief.webp');classic.anisotropy=4}relief=$('sat').checked?aerial:classic;uniforms.relief.value=relief;dirty=true};
 $('build').onchange=position;$('numbers').onchange=placeLabels;$('natural').onchange=()=>update();
+// Use the same controls and state in the desktop view and the phone menu.
+const drawer=$('phoneMenu'),mobileLayout=matchMedia('(max-width:900px)');
+const mobileGroups=[
+ [document.querySelector('nav'),'menuLinks'],[$('headline'),'menuWhen'],
+ [$('controls'),'menuTools'],[$('scenario'),'menuProfile'],[$('health'),'menuProfile'],
+ [$('key'),'menuProfile'],[$('relief'),'menuTools']
+].map(([element,id])=>{
+ const marker=document.createComment(id);element.before(marker);return {element,marker,id}
+});
+function setPhoneLayout(){
+ if(drawer.open)drawer.close();
+ for(const {element,id,marker} of mobileGroups){
+  if(mobileLayout.matches)$(id).append(element);else marker.after(element)
+ }
+ document.body.classList.remove('showTime');
+ $('phoneTime').setAttribute('aria-expanded','false');
+ $('layers').hidden=true;
+}
+setPhoneLayout();
+mobileLayout.addEventListener('change',()=>{setPhoneLayout();resize();ticks();update()});
+$('menuToggle').onclick=()=>{playback(false);drawer.showModal();drawer.scrollTop=0};
+$('doneMenu').onclick=()=>drawer.close();
+drawer.onclick=e=>{if(e.target===drawer&&e.clientX<drawer.getBoundingClientRect().left)drawer.close()};
+drawer.addEventListener('click',e=>{
+ const button=e.target.closest('button');
+ if(button&&['home','wide','north','recent','historic','live'].includes(button.id))drawer.close()
+});
+$('phoneTime').onclick=()=>{
+ const visible=document.body.classList.toggle('showTime');
+ $('phoneTime').setAttribute('aria-expanded',String(visible));resize();ticks()
+};
+$('phonePlay').onclick=()=>$('play').click();
+function phoneClock(){
+ if(!mobile)return;
+ const a=Math.floor(t);
+ const date=dec?stamp(dayOf(day)):winter[a][0]+'.1.2020.';
+ const clock=dec?pad(a)+':'+pad(Math.floor(t*60)%60):winter[a][1];
+ $('shortDay').textContent=date;
+ $('shortTime').textContent=clock;
+ $('phoneTime').setAttribute('aria-label','Vremenska traka · '+date+' '+clock);
+ $('phoneTime').title=$('date').textContent+' · '+$('descr').textContent;
+ $('phoneTime').classList.toggle('delayed',dec&&day+t===last&&['old','error'].includes(liveStatus));
+}
 function resize(){
- width=canvas.clientWidth;height=canvas.clientHeight;mobile=width<=900;
+ width=canvas.clientWidth;height=canvas.clientHeight;mobile=mobileLayout.matches;
  if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,1.65,Math.sqrt(2700000/(width*height))));renderer.setSize(width,height,false)}
  position();
 }
@@ -181,8 +224,8 @@ function position(){
  $('wide').textContent=zoom<.8?'Fokus na Sarajevo':'Šira karta';
  $('wide').setAttribute('aria-pressed',zoom<.8);$('wide').hidden=cable;
  const panel=mobile?0:Math.min(358,width*.31);
- span=(mobile?15800:15400)*width/(width-panel)/zoom;
- const sy=span*height/width,offset=panel/width*.5*span,dy=(mobile&&height>520?76:22)*span/width;
+ span=(mobile?(width>height*1.6?21100:14900):15400)*width/(width-panel)/zoom;
+ const sy=span*height/width,offset=panel/width*.5*span,dy=(mobile?Math.max(0,Math.min(23,height*.055)):22)*span/width;
  cam.left=-span/2+offset;cam.right=span/2+offset;cam.top=sy/2-dy;cam.bottom=-sy/2-dy;
  const target=new T.Vector3(cx,130,cz),dir=uni.dir;
  dir.set(Math.sin(bearing)*Math.cos(tilt),Math.sin(tilt),Math.cos(bearing)*Math.cos(tilt));
@@ -207,27 +250,32 @@ function placeLabels(){
   route.innerHTML='<path d="M'+a+' '+b+' L'+x+' '+y+'" stroke="#091929" stroke-width="5"/><path d="M'+a+' '+b+' L'+x+' '+y+'" stroke="#ebf7fc" stroke-width="2" stroke-dasharray="4 3"/><path d="M'+a+' '+b+' L'+u+' '+v+'" stroke="#72feeb" stroke-width="3"/><circle cx="'+u+'" cy="'+v+'" r="7" fill="#0c2b35" stroke="#8dffef" stroke-width="3"/>';
  }
 
- const used=mobile?[[0,0,170,195]]:[[0,height*.48-114,Math.max(width*.031,22)+50,height*.48+165],[0,height-200,275,height-110],[0,0,335,210],[0,210,160,262]];
- const order=[...new Set([loc,...(cable?[10]:[]),4,1,0,k?12:5,3,2,6,8,7,9,10,5,12,15,14,13,20,19,17,18,21,23,24,16,22])];
+ const used=mobile?[]:[[0,height*.48-114,Math.max(width*.031,22)+50,height*.48+165],[0,height-200,275,height-110],[0,0,335,210],[0,210,160,262]];
+ const order=[...new Set([loc,...(cable?[10]:[]),...(mobile?[0,1,3,2,12,4,5]:[4,1,0,k?12:5,3,2]),6,8,7,9,10,5,12,15,14,13,20,19,17,18,21,23,24,16,22])];
  for(const i of order){
   const p=places[i],el=p.el,active=loc===i;
   el.classList.toggle('active',active);
   const [x,y]=project(p.x,p.h,p.z);
-  const skip=(!active&&zoom<.8&&[6,15].includes(i))||(!active&&i>12&&((zoom>.83&&[13,14,17,18,19,20].includes(i))||(zoom<1.25&&[16,21,22,23,24].includes(i))))||(cable&&![4,5,10].includes(i))||(!active&&!(cable&&i===10)&&(mobile&&zoom<1.35&&![0,1,4,k?12:5,...(zoom<.84?[14,13,20]:[])].includes(i)||zoom<1.3&&[7,9,10,k?5:12].includes(i)))||x<4||x>width-4||y<6||y>height-10;
+  const j=points.indexOf(p),f=t-Math.floor(t),at=day+Math.floor(t);
+  const reading=j>=0&&dec?read(at,j,k):NaN;
+  let value=reading;
+  if(f&&isFinite(reading))value=mix(reading,read(at+1,j,k),f);
+  const estimate=!!f||!!agl;
+  if(agl&&dec&&!k&&isFinite(value))value=p.h+agl<=1165&&available>=2?val(p,p.h+agl):NaN;
+  const badge=el.querySelector('b'),hasValue=dec&&isFinite(value)&&$('numbers').checked;
+  const skip=(!active&&zoom<.8&&[6,15].includes(i))||(!active&&i>12&&((zoom>.83&&[13,14,17,18,19,20].includes(i))||(zoom<1.25&&[16,21,22,23,24].includes(i))))||(cable&&![4,5,10].includes(i))||(!active&&!(cable&&i===10)&&(mobile&&zoom<1.35&&!hasValue&&![0,1,4,k?12:5,...(zoom<.84?[14,13,20]:[])].includes(i)||zoom<1.3&&!(mobile&&hasValue)&&[7,9,10,k?5:12].includes(i)))||x<4||x>width-4||y<6||y>height-10;
   if(skip){el.hidden=true;continue}
-  const j=points.indexOf(p),badge=el.querySelector('b'),value=dec&&j>=0&&!agl&&Number.isInteger(t)&&$('numbers').checked?read(day+t,j,k):NaN;
-  badge.hidden=!isFinite(value);
-  if(!badge.hidden){badge.textContent=formatted(value);badge.style.color=color(value*300/scales[k])}
-  const w=(badge.hidden?0:badge.textContent.length*(mobile?7:8)+12)+p.name.length*(mobile?7:8)+(mobile?10:22)+(i===4?24:0);
+  badge.hidden=!hasValue;
+  const label=hasValue?(estimate?'≈':'')+formatted(value):'';
+  if(hasValue){badge.textContent=label;badge.style.color=color(value*300/scales[k])}
+  el.setAttribute('aria-label',p.name+(hasValue?', '+(estimate?'procjena ':'')+formatted(value)+' '+units(k):''));
+  const w=(hasValue?label.length*(mobile?7.1:8)+13:0)+p.name.length*(mobile?7.3:8)+(mobile?14:22)+(i===4?24:0);
   const stem=active&&!cable?Math.max(21,y-project(p.x,p.h+agl,p.z)[1]+12):mobile?14:25;
   let chosen;
-  for(const [down,len] of [[i===4,stem],[i!==4,stem],[false,stem+43],[true,stem+43]]){
+  for(const [down,len] of [[i===4,stem],[i!==4,stem],[false,stem+43],[true,stem+43],...(mobile?[[false,stem+84],[true,stem+84],[false,stem+123],[true,stem+123]]:[])]){
    const l=clamp(x,w/2+4,width-w/2-4),top=y+(down?len:-len-(mobile?25:32)),rect=[l-w/2-4,top-4,l+w/2+4,top+36];
-   if(top<4||rect[3]>height-(mobile?245:114)||used.some(r=>r[0]<rect[2]&&r[2]>rect[0]&&r[1]<rect[3]&&r[3]>rect[1]))continue;
+   if(top<4||rect[3]>height-(mobile?2:114)||used.some(r=>r[0]<rect[2]&&r[2]>rect[0]&&r[1]<rect[3]&&r[3]>rect[1]))continue;
    if(!mobile&&rect[2]>width-Math.max(350,width*.031+320)&&top<510)continue;
-   if(mobile&&rect[2]>width-53&&top<(height<650?132:220)&&!active)continue;
-   if(mobile&&height>=715&&rect[0]<164&&rect[3]>height-387)continue;
-   if(mobile&&top<(dec?165:106)&&rect[0]<240)continue;
    chosen={down,len,rect,l};break;
   }
   if(!chosen){el.hidden=true;continue}
@@ -257,7 +305,7 @@ function selectPlace(id,viaMenu=false){
  update();if(cable)return;
  const [x,y]=project(p.x,p.h,p.z);
  if(viaMenu&&id>=13&&[13,14,17,18,19,20].includes(id)){zoom=.74;focus(p);return}
- if(viaMenu||x<40||x>width-(mobile?40:365)||y<110||y>height-(mobile?254:130))focus(p);
+ if(viaMenu||x<40||x>width-(mobile?40:365)||y<(mobile?42:110)||y>height-(mobile?42:130))focus(p);
 }
 function pick(e){
  const b=canvas.getBoundingClientRect();
@@ -380,12 +428,15 @@ function update(){
  $('key').classList.toggle('natural',!!uniforms.tint.value);
  $('time').value=t*1000;$('elapsed').style.width=t/(maxT||1)*100+'%';
  document.querySelectorAll('.tick').forEach(e=>{e.classList.toggle('past',t>=+e.dataset.n);e.classList.toggle('on',Math.abs(t-Number(e.dataset.n))<.45)});
- readout();placeLabels();dirty=true
+ readout();phoneClock();placeLabels();dirty=true
 }
 let request=0,stopAt=Infinity,hold=0;
 function playback(flag){
  if(!flag)stopAt=Infinity;
- playing=flag;$('play').innerHTML=icon(playing?'pause':'play');$('play').title=playing?'Pauziraj':'Pokreni animaciju';$('play').setAttribute('aria-label',$('play').title)
+ playing=flag;
+ $('phonePlay').innerHTML=icon(playing?'pause':'play');
+ $('phonePlay').setAttribute('aria-label',playing?'Pauziraj':'Pokreni animaciju');
+ $('play').innerHTML=icon(playing?'pause':'play');$('play').title=playing?'Pauziraj':'Pokreni animaciju';$('play').setAttribute('aria-label',$('play').title)
 }
 function jump(n){playback(false);t=clamp(n,0,maxT);hold=0;update()}
 function ticks(){
@@ -394,7 +445,7 @@ function ticks(){
  for(const v of Array.from({length:n+1},(_,i)=>Math.round(i*maxT/(n||1)))){const el=document.createElement('button');el.className='tick';el.dataset.n=v;el.style.left=v/(maxT||1)*100+'%';el.textContent=dec?hour(v):winter[v][0]+(mobile?'.':'. jan');el.onclick=()=>jump(v);$('ticks').append(el)}
 }
 function mode(recent,index=0){
- dec=recent;maxT=dec?Math.min(23,last-day):5;$('time').max=maxT*1000;$('play').disabled=!maxT;
+ dec=recent;maxT=dec?Math.min(23,last-day):5;$('time').max=maxT*1000;$('phonePlay').disabled=$('play').disabled=!maxT;
  $('cal').hidden=!dec;$('species').disabled=!dec;
  if(!dec)k=0;
  $('species').value=k;
@@ -430,6 +481,7 @@ $('time').oninput=e=>jump(+e.target.value/1000);$('time').onchange=()=>jump(Math
 $('play').onclick=()=>{if(!maxT)return;if(t===maxT){t=0;update();hold=1}playback(!playing)};
 $('speed').onclick=()=>{speed=speed===1?2:speed===2?.5:1;$('speed').textContent=String(speed).replace('.',',')+'×'};
 function dialog(which){
+ if(drawer.open)drawer.close();
  ['stations','annual','method','measures'].forEach((id,i)=>{$(id).hidden=i!==which;$('tab'+i).classList.toggle('on',i===which)});
  if(which===0)archive();
  if(which===3)startComparison();if(which===1)health();if(which===2)profileCompare();
@@ -535,7 +587,7 @@ async function refreshLatest(auto){
   if(openCompare&&compareHour===before){compareHour=last;compareNow()}
   if(!auto)note(liveStatus==='error'?'FHMZ nije dostupan. Prikazana su sačuvana mjerenja.':liveStatus==='old'?'Posljednja dostupna mjerenja kasne.':'FHMZ · '+stamp(dayOf(last))+' '+hour(last))
  }else if(dec){
-  if(day===last-last%24&&maxT!==last-day){maxT=last-day;$('time').max=maxT*1000;$('play').disabled=!maxT;ticks()}
+  if(day===last-last%24&&maxT!==last-day){maxT=last-day;$('time').max=maxT*1000;$('phonePlay').disabled=$('play').disabled=!maxT;ticks()}
   $('next').disabled=day+24>last;update()
  }
  liveLabel();
@@ -600,12 +652,13 @@ $('quantity').oninput=()=>{if($('approach').value==='fans')devices=+$('quantity'
 for(const id of ['cmpStation','approach','depth','fresh'])$(id).onchange=compareNow;
 
 window.onresize=()=>{resize();ticks();update()};
+new ResizeObserver(()=>{if(canvas.clientHeight!==height||canvas.clientWidth!==width){resize();ticks();update()}}).observe($('view'));
 width=canvas.clientWidth;height=canvas.clientHeight;reset();resize();mode(true,cutoff%24);selectPlace(0);$('status').hidden=true;
 let previousFrame=0,rendered=-1;
 function animate(now){
  requestAnimationFrame(animate);
  const dt=Math.min((now-previousFrame)/1000,.65);previousFrame=now;
- if(document.hidden||$('details').open)return;
+ if(document.hidden||$('details').open||drawer.open)return;
  if(playing){
   hold-=dt*speed;
   if(hold<=0){

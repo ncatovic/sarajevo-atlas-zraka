@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Atlas zraka · Sarajevo</title>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pokus.css">
+<link href="mobile.css" rel="stylesheet">
 </head>
 <body>
 <header>
@@ -12,6 +13,11 @@
  <path d="M3 23 15 8l6 8L28 5l13 18M4 28q8-5 17-1t19-1M5 34q8-5 16-1t18-1M11 22l5-6 5 6 7-10 6 9"/></svg>
  <h1>Sarajevo <span>Atlas zraka</span></h1>
  <nav><button id="season" aria-label="Podaci i arhiva"><i data-i="bars"></i><span>Arhiva</span></button><button id="advice" aria-label="Šta pomaže?"><i data-i="leaf"></i><span>Šta pomaže?</span></button><button id="info" aria-label="O modelu"><i data-i="info"></i><span>O modelu</span></button></nav>
+ <div id="phoneTools">
+  <button id="phonePlay" aria-label="Pokreni animaciju"><i data-i="play"></i></button>
+  <button id="phoneTime" aria-expanded="false" aria-controls="playbar" title="Prikaži ili sakrij vremensku traku"><span id="shortDay"></span><strong id="shortTime"></strong></button>
+  <button id="menuToggle" aria-haspopup="dialog" aria-controls="phoneMenu" aria-label="Izbornik i postavke"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+ </div>
 </header>
 <main>
 <div id="view"><canvas id="map" tabindex="0" aria-label="3D karta Sarajeva. Prevuci za rotiranje i nagib. Zumiraj točkićem ili s dva prsta."></canvas>
@@ -46,6 +52,15 @@
 </section>
 <footer><span><a href="https://dataspace.copernicus.eu/" target="_blank">Copernicus Sentinel-2</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">Mapzen</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a></span><button id="relief" title="Promijeni vertikalnu razmjeru" aria-label="Promijeni vertikalnu razmjeru">Reljef 2,5×</button></footer>
 </main>
+<dialog id="phoneMenu" aria-labelledby="menuTitle">
+ <div class="dialogtop"><strong id="menuTitle">Izbornik i postavke</strong><button id="doneMenu" autofocus>Gotovo</button></div>
+ <div class="menuBody">
+  <section id="menuWhen"><h3>Mjerenja i vrijeme</h3></section>
+  <section id="menuTools"><h3>Prikaz karte</h3></section>
+  <section id="menuProfile"><h3>Visina i zrak</h3></section>
+  <section id="menuLinks"><h3>Podaci i objašnjenja</h3></section>
+ </div>
+</dialog>
 <dialog id="details">
  <div class="dialogtop"><div class="tabs"><button id="tab0">Arhiva</button><button id="tab1">Zdravlje</button><button id="tab2">Model</button><button id="tab3">Rješenja</button></div><button id="close" aria-label="Zatvori"><i data-i="close"></i></button></div>
 <article id="stations">
@@ -97,7 +112,7 @@
 <p>Na nekoliko zimskih profila u Sarajevu temperatura je počela rasti na 100–150 m iznad tla. Popodne 9. januara 2020. to se desilo oko 250 m. Početak temperaturne inverzije i visina na kojoj koncentracija čestica znatno opadne mogu se razlikovati.</p>
 <p>Na primjer, 4. januara je na oko 710 m nadmorske visine izmjereno približno 210 µg/m³ PM₂.₅. Na oko 895 m vrijednost je bila 50, a na 1.000 m oko 15. Dva dana kasnije je i najniži senzor bilježio manje od 15. Ne postoji stalna visina na kojoj zrak postaje čist.</p>
 <h3>Korištenje karte</h3>
-<p>Prevuci za rotaciju i nagib. Za zumiranje koristi točkić ili dva prsta. Za pomjeranje koristi dva prsta ili drži Shift dok povlačiš miš. Odaberi tačku ili lokaciju iz menija. U slojevima možeš promijeniti podlogu, uključiti prirodnu boju izmaglice ili isključiti uvećanje reljefa.</p>
+<p>Na telefonu dodirni vrijeme u zaglavlju za vremensku traku. Izbornik s tri crte sadrži datum, slojeve, profil i arhivu. Prevuci za rotaciju i nagib. Za zumiranje koristi točkić ili dva prsta. Za pomjeranje koristi dva prsta ili drži Shift dok povlačiš miš. Odaberi tačku ili lokaciju iz menija. U slojevima možeš promijeniti podlogu, uključiti prirodnu boju izmaglice ili isključiti uvećanje reljefa.</p>
 <p>Na sloju PM₂.₅ klizač dodaje visinu iznad tla. Karta skriva zrak ispod te nadmorske visine. Tirkizna linija pokazuje gdje ona siječe teren. Krivulja je skalirana prema najvećoj vrijednosti odabranog profila.</p>
 <p>Odaberi <b>Trebević</b> za uspon od Bistrika do Vidikovca. Oznaka prati pojednostavljenu putanju između stanica, a zagađenje ostaje vidljivo u kotlini. Visine na objavljenom grafikonu malo se razlikuju od visina terena.</p>
 <h3>Arhivske stanice</h3>

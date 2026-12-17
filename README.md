@@ -20,6 +20,12 @@ npm start
 
 Otvori [http://127.0.0.1:4173](http://127.0.0.1:4173). Za drugi port postavi varijablu okruženja `PORT`. Za najnovija očitanja potrebna je internetska veza. Ugrađena arhiva i karta rade i kada FHMZ nije dostupan.
 
+## Na telefonu
+
+Karta i klizač visine ostaju na ekranu. Dodirni oznaku stanice za detalje, a vrijeme u zaglavlju za prikaz ili skrivanje vremenske trake. Dugme za reprodukciju pokreće i zaustavlja animaciju. Izbornik s tri crte otvara datum, slojeve karte, profil zraka i arhivu.
+
+Oznaka **≈** uz broj označava procjenu između dva satna očitanja ili na odabranoj visini iznad tla.
+
 ## Tri primjera za istraživanje
 
 | Datum i mjesto | Šta uraditi | Šta posmatrati |
