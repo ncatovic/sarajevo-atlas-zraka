@@ -6,7 +6,7 @@ import { gunzipSync } from 'node:zlib';
 
 // Provjeri sadržaj Git indeksa, uključujući izmjene pripremljene za commit.
 // Poruke navode samo putanju i vrstu problema.
-const privatePath = /(?:^|\/)(?:\.openai|\.sites-checkout|\.wrangler|\.ssh|\.aws|\.secrets|\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.netrc|\.npmrc|(?:secrets|credentials|service-account[^/]*)\.json)(?:\/|$)|\.(?:pem|key|p12|pfx|jks|kdbx|har|tar|tar\.gz|zip|bak)$/i;
+const privatePath = /(?:^|\/)(?:\.openai|\.sites-checkout|\.wrangler|\.vercel|\.ssh|\.aws|\.secrets|\.env(?:\..*)?|\.dev\.vars(?:\..*)?|\.netrc|\.npmrc|(?:secrets|credentials|service-account[^/]*)\.json)(?:\/|$)|\.(?:pem|key|p12|pfx|jks|kdbx|har|tar|tar\.gz|zip|bak)$/i;
 const checks = [
   ['privatni ključ', /-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----/],
   ['konfiguracija hostinga', /(?:appgprj_|appgdep_|oaiapp_)[a-f0-9]{20,}/i],

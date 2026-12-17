@@ -10,7 +10,7 @@ Kako se mijenja koncentracija čestica kada se s Otoke popnemo 100 metara? Kolik
 
 ## Lokalno pokretanje
 
-Potreban je **Node.js 22 ili noviji**. Biblioteke, fontovi, teren i arhiva već su u repozitoriju. Za lokalni rad nisu potrebni dodatni paketi ni API ključ.
+Potreban je **Node.js 24.x**. Biblioteke, fontovi, teren i arhiva već su u repozitoriju. Za lokalni rad nisu potrebni dodatni paketi ni API ključ.
 
 ```bash
 git clone https://github.com/ncatovic/sarajevo-atlas-zraka.git
@@ -69,6 +69,12 @@ Pri otvaranju i svakih 15 minuta dok je stranica vidljiva, aplikacija provjerava
 `npm test` provjerava lokalni server, učitavanje svih godišnjih arhiva, poznata očitanja i spajanje privremenih podataka s validiranim. Test radi bez pristupa FHMZ-u.
 
 `npm run build` ponovo generiše [dist/server/index.js](dist/server/index.js) iz HTML-a i izvornog koda Workera. Za vlastiti hosting posluži statičke datoteke iz `dist/client` i poveži `/api/sati` s Workerom na istoj domeni. Statički hosting bez API-ja podržava samo ugrađenu arhivu. Privatna konfiguracija hostinga nije uključena.
+
+## Objava na Vercelu
+
+Uvezi repozitorij s granom `main` i ostavi korijenski direktorij projekta na `./`. Za **Framework Preset** odaberi **Other**. [vercel.json](vercel.json) pokreće `npm run build` i objavljuje samo `dist/client`. Konfiguracija koristi Node.js 24.x. Nisu potrebne varijable okruženja.
+
+[api/sati.js](api/sati.js) učitava podatke preko istog modula kao lokalni server. Nakon objave provjeri da se na `/` otvara karta i da `/api/sati` vraća JSON s poljima `records`, `weather` i `asOf`. Ako FHMZ nije dostupan, API vraća status 503, a karta nastavlja koristiti ugrađenu arhivu.
 
 ## Sigurnost
 

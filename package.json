@@ -2,7 +2,7 @@
   "name": "sarajevo-atlas-zraka",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": { "node": "24.x" },
   "scripts": {
     "start": "node local.mjs",
     "build": "node worker/build.mjs",
