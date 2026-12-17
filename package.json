@@ -1,0 +1,11 @@
+{
+  "name": "sarajevo-atlas-zraka",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node local.mjs",
+    "build": "node worker/build.mjs",
+    "test": "node --test"
+  }
+}

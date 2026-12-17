@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Atlas zraka · Sarajevo</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="pokus.css">
+</head>
+<body>
+<header>
+ <svg width="42" height="40" viewBox="0 0 44 40" fill="none" stroke="#7ce2d4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+ <path d="M3 23 15 8l6 8L28 5l13 18M4 28q8-5 17-1t19-1M5 34q8-5 16-1t18-1M11 22l5-6 5 6 7-10 6 9"/></svg>
+ <h1>Sarajevo <span>Atlas zraka</span></h1>
+ <nav><button id="season" aria-label="Podaci i arhiva"><i data-i="bars"></i><span>Arhiva</span></button><button id="advice" aria-label="Šta pomaže?"><i data-i="leaf"></i><span>Šta pomaže?</span></button><button id="info" aria-label="O modelu"><i data-i="info"></i><span>O modelu</span></button></nav>
+</header>
+<main>
+<div id="view"><canvas id="map" tabindex="0" aria-label="3D karta Sarajeva. Prevuci za rotiranje i nagib. Zumiraj točkićem ili s dva prsta."></canvas>
+<div class="vignette"></div><div id="pins"></div></div>
+<div id="status">Učitavam kartu Sarajeva…</div>
+<div id="headline">
+<div class="modes"><button id="recent">Stanice</button><button id="historic">Žičara 2020.</button><button id="whyRide" aria-label="Zašto je žičara izdvojena?" title="Zašto je žičara izdvojena?"><i data-i="info"></i></button></div><div id="cal"><button id="prev" aria-label="Prethodni dan">‹</button><div class="dayBox"><span id="dayText"></span><input type="date" lang="bs" min="2014-01-01" max="2026-12-17" value="2026-12-17" id="day" aria-label="Datum iz arhive"></div><button id="next" aria-label="Sljedeći dan">›</button><button id="live" title="Učitaj najnovija satna mjerenja FHMZ-a" aria-label="Najnovija mjerenja">Najnovije</button></div><div id="date"></div><div id="descr"></div><div id="wx"></div><button id="wide" aria-label="Promijeni obuhvat karte">Šira karta</button></div>
+<aside class="glass">
+ <div class="row"><div class="place"><i data-i="pin"></i><select id="location" aria-label="Lokacija"></select><i data-i="down"></i></div>
+ <button id="collapse" title="Prikaži ili sakrij profil" aria-label="Prikaži ili sakrij profil"><i data-i="up"></i></button><select id="species" class="pick" aria-label="Zagađujuća materija"></select></div>
+ <div class="sample"><div><div class="sub">Iznad tla</div><strong id="meters"></strong><small id="asl"></small></div>
+ <div><div class="sub">PM₂.₅</div><strong id="pm"></strong><small id="change"></small></div></div>
+ <div id="profile"><svg viewBox="0 0 280 96" id="plot" role="img" aria-label="Procjena po visini"></svg></div>
+ <div class="slider"><input id="height" type="range" min="0" max="600" step="5" value="0" aria-label="Visina iznad odabrane lokacije u metrima"></div>
+ <div id="presets"></div>
+ <div id="scenario"><button id="whyShape" aria-label="Šta znači profil zraka?">Profil zraka <i data-i="info"></i></button><select id="shape" aria-label="Profil zraka"><option value="2">Plitka inverzija</option><option value="3">Duboka inverzija</option><option value="1">Izmiješan zrak</option></select></div><div id="reading"></div><button id="health"><span id="avg"></span><i data-i="info"></i></button>
+</aside>
+<div id="flash" role="status" hidden></div>
+<div id="controls">
+ <button class="glass" id="north" title="Usmjeri ka sjeveru" aria-label="Usmjeri ka sjeveru"><div id="compass"><b>S</b><svg width="24" height="25" viewBox="0 0 24 25"><path fill="#85e4d7" d="M12 0 4 22l8-6z"/><path fill="#dce7ed" d="M12 0v16l8 6z"/></svg></div></button>
+ <div class="glass stack"><button title="Približi" aria-label="Približi" id="plus"><i data-i="plus"></i></button><button title="Udalji" aria-label="Udalji" id="minus"><i data-i="minus"></i></button></div>
+ <button class="glass" id="home" title="Vrati početni pogled" aria-label="Vrati početni pogled"><i data-i="reset"></i></button>
+ <button class="glass" id="settings" aria-label="Slojevi karte" title="Slojevi karte"><i data-i="layers"></i></button>
+ <div class="glass" id="layers" hidden><label>Satelitski snimak<input type="checkbox" id="sat" checked></label><label id="buildrow">Zgrade u 3D<input type="checkbox" id="build" checked></label><label>Zagađenje<input type="checkbox" id="fog" checked></label><label id="naturalrow">Prirodna boja izmaglice<input type="checkbox" id="natural"></label><label>Vrijednosti na stanicama<input type="checkbox" id="numbers" checked></label><label>Nazivi lokacija<input type="checkbox" id="names" checked></label><label>Reljef uvećan 2,5×<input type="checkbox" id="exag" checked></label><div class="scaleNote">1× čuva prirodne nagibe. 2,5× ističe padine. Visine u metrima ostaju iste.</div><label>Pogled odozgo<input type="checkbox" id="flat"></label></div>
+</div>
+<div id="key"><div class="keyTitle">PM₂.₅ <span>µg/m³</span></div><div id="scale"></div><div class="num"><span>0</span><span>25</span><span>75</span><span>150</span><span>300+</span></div></div>
+<div id="hint"><i data-i="hand"></i><span>Prevuci za rotaciju · Točkić za zumiranje · Klikni za očitanje</span></div>
+<section class="glass" id="playbar">
+ <button id="play" aria-label="Pokreni animaciju" title="Pokreni animaciju"></button>
+ <div id="track"><div id="line"></div><div id="elapsed"></div><div id="ticks"></div><input aria-label="Vrijeme prikaza" id="time" type="range" min="0" max="5000" step="1" value="0"></div>
+ <button id="speed" title="Brzina animacije">1×</button>
+</section>
+<footer><span><a href="https://dataspace.copernicus.eu/" target="_blank">Copernicus Sentinel-2</a> · <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">Mapzen</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a></span><button id="relief" title="Promijeni vertikalnu razmjeru" aria-label="Promijeni vertikalnu razmjeru">Reljef 2,5×</button></footer>
+</main>
+<dialog id="details">
+ <div class="dialogtop"><div class="tabs"><button id="tab0">Arhiva</button><button id="tab1">Zdravlje</button><button id="tab2">Model</button><button id="tab3">Rješenja</button></div><button id="close" aria-label="Zatvori"><i data-i="close"></i></button></div>
+<article id="stations">
+<h2>Mjerenja u Sarajevu</h2>
+<p>U ugrađenoj arhivi su 1.699.092 satnih vrijednosti s pet gradskih stanica od 1. januara 2014. do 17. decembra 2026. u 13 sati. Odaberi datum na karti ili otvori jedan od primjera. Za starije datume odaberi PM₁₀. Na Otoci su prva očitanja PM₂.₅ u ovoj arhivi iz decembra 2023.</p>
+<div id="events"></div>
+<h3 id="stationTime"></h3>
+<div id="pollutants"></div><p class="note">Sve vrijednosti su u µg/m³ osim CO, koji se mjeri u mg/m³. Zvjezdica označava privremeni podatak. Crtica označava da nema upotrebljivog mjerenja. Ivan Sedlo služi za regionalno poređenje.</p>
+<div class="chart"><h3 id="monthsTitle"></h3><div class="legend"><span>Otoka</span><span>Ilidža</span></div><div id="monthly"></div><div id="monthdata"></div><p class="note">Prikazujemo prosjek kada postoji najmanje 75% satnih vrijednosti u mjesecu. Dodirni stubac za detalje.</p></div>
+<h3 id="hourTitle"></h3><div id="hourly"></div><p class="note">Odaberi sat u tabeli za prikaz na karti. Vrijeme označava kraj mjernog sata u Sarajevu. Dnevni prikaz obuhvata oznake od 00 do 23 h. Posljednji dan je nepotpun.</p>
+<button id="csv">Preuzmi satne podatke za odabrani dan (.csv)</button>
+<h3>Pokrivenost ugrađene arhive</h3><div id="coverage"></div>
+<p>Izvori su <a target="_blank" href="https://zrak.fhmzbih.gov.ba/rpt_data_pollutant.htm">FHMZ • pregled po polutantima</a> i <a target="_blank" href="https://zrak.fhmzbih.gov.ba/rpt_data_at.htm">trenutne satne vrijednosti</a>. Karta provjerava posljednja satna očitanja FHMZ-a na otvaranju i svakih 15 minuta dok je otvorena. Dugme pored datuma vraća najnoviji termin. Tokom pregleda arhive odabrani termin ostaje isti. Ako je izvor nedostupan, ostaju učitana mjerenja s naznačenim vremenom. Tabela pokrivenosti odnosi se na ugrađenu arhivu. Za ranije godine prikazujemo validirane satne vrijednosti. Za 2026. dajemo prednost validiranim podacima gdje su dostupni, a praznine dopunjavamo izvornim satnim mjerenjima. Izostavili smo negativne vrijednosti i 48 izrazito visokih očitanja CO s nejasnom jedinicom. Pri ponovljenoj oznaci sata zadržano je jedno očitanje.</p>
+<p><a target="_blank" href="https://aqicn.org/city/bosnia-herzegovina/sarajevo/otoka/">AQICN • Otoka</a> daje dodatni pregled indeksa kvaliteta zraka i za CO koristi podatke s Bjelava. Indeks i koncentracija imaju različite skale. Zbog preklapanja izvora i <a target="_blank" href="https://aqicn.org/api/">ograničenja redistribucije</a> ne koristimo <a target="_blank" href="https://aqicn.org/data-platform/api/H9272/">API H9272</a> kao arhivu. Za rad atlasa nije potreban token.</p>
+</article>
+<article id="annual" hidden>
+<h2>Zagađenje i zdravlje</h2>
+<p><b>PM₂.₅ je najvažniji pokazatelj u ovom prikazu.</b> Sitne čestice mogu prodrijeti duboko u pluća i dospjeti u krvotok. Izloženost povećava rizik od bolesti srca i pluća, moždanog udara i raka pluća.</p>
+<div id="exposure"></div>
+<h3>Kako čitati vrijednosti</h3>
+<p>Smjernice Svjetske zdravstvene organizacije (SZO) razlikuju satne, dnevne i godišnje prosjeke. Visoka vrijednost u jednom satu nije dovoljan podatak za procjenu dnevnog prosjeka. Boje na karti služe za poređenje koncentracija unutar istog sloja.</p>
+<table><thead><tr><th>Materija</th><th>24 sata</th><th>Godišnje</th></tr></thead>
+<tbody><tr><td>PM₂.₅</td><td>15 µg/m³</td><td>5 µg/m³</td></tr><tr><td>PM₁₀</td><td>45 µg/m³</td><td>15 µg/m³</td></tr><tr><td>NO₂</td><td>25 µg/m³</td><td>10 µg/m³</td></tr><tr><td>SO₂</td><td>40 µg/m³</td><td>—</td></tr><tr><td>CO</td><td>4 mg/m³</td><td>—</td></tr></tbody></table>
+<p class="note">Za O₃ preporuka iznosi 100 µg/m³ za najveći dnevni osmosatni prosjek. Kratkoročne smjernice SZO odnose se na 99. percentil. Prikaz puna 24 sata na karti služi za orijentaciju. Nije službena ocjena usklađenosti.</p>
+<h3>Čestice u kotlini</h3>
+<p>PM₁₀ obuhvata i PM₂.₅. Razlika PM₁₀ − PM₂.₅ daje grubu procjenu krupnije frakcije kada postoje oba mjerenja i razlika nije negativna. Prašina sa saobraćajnica i gradilišta može doprinijeti tom dijelu.</p>
+<p>Tokom <a target="_blank" href="https://pubmed.ncbi.nlm.nih.gov/41496221/">mjerenja u Sarajevu u januaru 2023.</a> oko 59% mase čestica PM₁ činila je organska materija. Utvrđeni su i sulfati, nitrati, amonij, crni ugljik i hloridi. Taj rezultat važi za tadašnje uzorke PM₁. FHMZ u odabranom prikazu ne objavljuje satne koncentracije PM₁, ultrafinih čestica ili crnog ugljika.</p>
+<h3>Gasovi</h3>
+<p><b>NO₂</b> nastaje pri sagorijevanju, uključujući saobraćaj, i nadražuje disajne puteve. <b>SO₂</b> može pogoršati astmu. <b>Prizemni ozon</b> nastaje hemijskim reakcijama na sunčevoj svjetlosti i može otežati disanje. <b>CO</b> smanjuje sposobnost krvi da prenosi kisik. <b>Benzen</b> je kancerogen. <b>H₂S</b> pri povišenim koncentracijama može nadražiti oči i disajne puteve.</p>
+<h3>Zašto pratiti i ljeto?</h3>
+<p>Na Otoci je prosječni PM₂.₅ u januaru 2025. iznosio 89 µg/m³, a u julu 13. Na Ilidži su prosjeci bili 80 i 15. Ozon na Otoci imao je suprotan sezonski obrazac, sa 70 µg/m³ u junu naspram 33 u januaru. Ljeti toplija podloga podstiče miješanje zraka. Saobraćaj, prašina i regionalno zagađenje i dalje utječu na kvalitet zraka.</p>
+<p><a target="_blank" href="https://www.who.int/publications/i/item/9789240034228">Smjernice SZO</a> · <a target="_blank" href="https://www.who.int/teams/environment-climate-change-and-health/air-quality-and-health/health-impacts/types-of-pollutants">Utjecaj na zdravlje</a> · <a target="_blank" href="https://mkipgo.ks.gov.ba/sites/mkipgo.ks.gov.ba/files/2026-09/izvjestaj-o-monitoringu-kvaliteta-zraka-u-kantonu-sarajevo-za-2025-godinu.pdf#page=20">Godišnji izvještaj KS, tabele 3 i 6</a></p>
+</article>
+<article id="method" hidden>
+<h2>Na kojoj visini je zrak čišći?</h2>
+<h3 id="rideHelp">Zašto je žičara izdvojena?</h3>
+<p>Gradske stanice mjere zrak u blizini tla. Na žičari je osam senzora istovremeno pratilo zrak između Bistrika i Vidikovca. Tako se na istom usponu može vidjeti kako se koncentracija mijenjala s visinom. Šest prikazanih profila potječe iz januara 2020. Svaki predstavlja zaseban termin.</p>
+<p>Kada u prikazu stanica odabereš Trebević za drugi datum, dobiješ <b>procjenu</b> uz odabrani profil. Nema potvrde da je tog dana na Vidikovcu izmjerena ta vrijednost.</p>
+<button class="jump" id="goRide">Pogledaj mjerenja sa žičare</button>
+<h3 id="profileHelp">Šta znače tri profila zraka?</h3>
+<p>Profil opisuje kako se koncentracija mijenja s visinom. Kada se topliji zrak zadrži iznad hladnijeg pri tlu, temperaturna inverzija usporava vertikalno miješanje i zagađenje se nakuplja u kotlini.</p>
+<p><b>Plitka inverzija</b> prati primjer od 7. januara. Na usponu koncentracija opada ranije. <b>Duboka inverzija</b> prati 9. januar. Zagađen sloj tada se protezao više, pa na istoj visini može ostati mnogo više čestica. <b>Izmiješan zrak</b> pretpostavlja jednaku koncentraciju po visini iznad jedne lokacije. I izmiješan zrak može biti zagađen.</p>
+<div id="profileTable"></div>
+<p class="note">Poređenje koristi iste prizemne podatke i istu lokaciju u sva tri slučaja. Visine u zaglavlju su iznad tla. Crtica označava da procjena nije dostupna.</p>
+<p>Šira karta obuhvata približno 39 × 35 km oko Sarajeva. Za naselja udaljena od mjernih stanica procjena je sve nesigurnija. Izmaglica se na rubovima prikaza postepeno gasi. To ne znači da je zrak tamo čist. Izvan područja procjene vidiš samo reljef.</p>
+<h3 id="reliefHelp">Zašto je reljef uvećan 2,5 puta?</h3>
+<p>U prikazu od Ilidže do Baščaršije razlika od 100 m zauzima mali dio širine prikaza. Uvećanjem samo vertikalne ose lakše se uočavaju padine, kotlina i granica sloja. Razmjera 1× daje prirodne proporcije. Prebacivanje ne mijenja ni visine očitane u metrima ni izračunate koncentracije. Dodirni oznaku reljefa u dnu karte za promjenu.</p>
+<h3>Da li je dovoljno popeti se 100 m?</h3>
+<p>Na nekoliko zimskih profila u Sarajevu temperatura je počela rasti na 100–150 m iznad tla. Popodne 9. januara 2020. to se desilo oko 250 m. Početak temperaturne inverzije i visina na kojoj koncentracija čestica znatno opadne mogu se razlikovati.</p>
+<p>Na primjer, 4. januara je na oko 710 m nadmorske visine izmjereno približno 210 µg/m³ PM₂.₅. Na oko 895 m vrijednost je bila 50, a na 1.000 m oko 15. Dva dana kasnije je i najniži senzor bilježio manje od 15. Ne postoji stalna visina na kojoj zrak postaje čist.</p>
+<h3>Korištenje karte</h3>
+<p>Prevuci za rotaciju i nagib. Za zumiranje koristi točkić ili dva prsta. Za pomjeranje koristi dva prsta ili drži Shift dok povlačiš miš. Odaberi tačku ili lokaciju iz menija. U slojevima možeš promijeniti podlogu, uključiti prirodnu boju izmaglice ili isključiti uvećanje reljefa.</p>
+<p>Na sloju PM₂.₅ klizač dodaje visinu iznad tla. Karta skriva zrak ispod te nadmorske visine. Tirkizna linija pokazuje gdje ona siječe teren. Krivulja je skalirana prema najvećoj vrijednosti odabranog profila.</p>
+<p>Odaberi <b>Trebević</b> za uspon od Bistrika do Vidikovca. Oznaka prati pojednostavljenu putanju između stanica, a zagađenje ostaje vidljivo u kotlini. Visine na objavljenom grafikonu malo se razlikuju od visina terena.</p>
+<h3>Arhivske stanice</h3>
+<p>Brojevi uz nazive stanica su prizemne vrijednosti. Ako odabrana stanica pri promjeni materije nema podatak, karta može preći na drugu stanicu s očitanjem. Na lokaciji stanice pri tlu i u punom satu prikazuje se stvarno očitanje. Za druge tačke koristimo prosjek s težinama obrnuto proporcionalnim kvadratu udaljenosti. Za prostorni sloj potrebne su barem dvije gradske stanice. Za ostale materije osim PM₂.₅ prikazujemo samo prizemnu raspodjelu do 800 m nadmorske visine zbog nedostatka visinskih profila. To je granica prikaza i ne označava čišći zrak.</p>
+<p>Za PM₂.₅ biraj između plitke inverzije prema profilu od 7. januara, dublje prema profilu od 9. januara ili jednolike smjese. To su mogući scenariji. Arhiva ne potvrđuje koji je postojao u odabranom satu. Ivan Sedlo služi kao približna regionalna pozadina kad je podatak dostupan, ograničena najnižom gradskom vrijednošću. Ostatak se prilagođava visini svake stanice i odabranom profilu. Bez regionalnog očitanja koristi se nulta pozadina, što može potcijeniti zagađenje na visini.</p>
+<h3>Šest profila duž žičare</h3>
+<p>Osam senzora mjerilo je temperaturu i PM₂.₅ duž žičare. Tabela prikazuje približne vrijednosti u µg/m³ očitane sa <a href="https://www.mdpi.com/2073-4433/15/7/798" target="_blank">slike 15 u radu Mašića (2024)</a>. Zaglavlje prikazuje nadmorsku visinu u metrima. Prelazi između datuma su animirani i ne predstavljaju mjerenja iz međuvremena.</p>
+<div id="sourceTable"></div>
+<p>Između visina koristimo linearnu interpolaciju. Ispod prvog senzora zadržavamo najniži visinski uzorak, a iznad 1.165 m ne dajemo procjenu. Za januarske primjere na ostatku karte gustoća ulica i objekata ilustrativno mijenja intenzitet profila faktorom od 0,36 do 1,06.</p>
+<h3>Reljef, zgrade i vrijeme</h3>
+<p>Podloga je obrađeni snimak Copernicus Sentinel-2 od 20. septembra 2025. u rezoluciji 10 m. To je isti snimak za sve datume. Visine potječu iz <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank">Mapzen Terrain Tiles</a> s mrežom koraka oko 28 m. Uvećanje reljefa 2,5× služi lakšem čitanju. Visine zgrada su približne. Dio zgrada vidljiv je pri uvećanju na uređajima s WebGL-om. Na drugim uređajima karta koristi jednostavniji prikaz.</p>
+<p>Brzina i smjer vjetra te temperatura na Otoci dolaze iz <a href="https://zrak.fhmzbih.gov.ba/meteo_data.htm" target="_blank">FHMZ-a</a>, gdje postoje. Inače koristimo izvještaje aerodroma Sarajevo (LQSA) iz <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank">arhive IEM</a>. Padavine i magla odnose se na aerodrom. Kretanje izmaglice je ilustracija. Boja i prozirnost nisu mjerene optičke osobine. Model ne predviđa izloženost na pojedinačnoj adresi.</p>
+<p><a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md" target="_blank">Izvori visina</a> uključuju Copernicus EU-DEM i USGS SRTM. Sadrži izmijenjene podatke Copernicus Sentinel (2025). Objekti, ceste i rijeke © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>, putem <a href="https://openfreemap.org/" target="_blank">OpenFreeMap</a> i <a href="https://openmaptiles.org/" target="_blank">OpenMapTiles</a>.</p>
+</article>
+<article id="measures" hidden>
+<h2>Kako smanjiti zagađenje u Sarajevu?</h2>
+<section id="compare" class="experiment">
+<div id="compareHead"><b id="moment"></b><button class="jump" id="backToMap">Na kartu</button></div>
+<div id="compareInputs">
+<label>Stanica<select id="cmpStation" aria-label="Stanica za poređenje"></select></label>
+<label>Poređenje<select id="approach" aria-label="Odaberi poređenje"><option value="wind">Prirodni vjetar</option><option value="heat">Čistije grijanje</option><option value="fans">Krovni ventilatori</option></select></label>
+</div>
+<div id="cmpValues"><div><small id="cmpName"></small><b id="cmpObs"></b></div><div><small id="cmpLabel"></small><b id="cmpTest"></b></div></div>
+<div id="cmpOptions" hidden>
+<label for="quantity"><span id="cmpTitle"></span><b id="qty"></b></label><input id="quantity" type="range" min="0" max="500" step="25" value="100">
+<div id="fanParams"><label>Sloj<select id="depth"><option value="100">100 m</option><option value="150" selected>150 m</option><option value="250">250 m</option></select></label><label>Čist zrak<select id="fresh"><option value="0">0%</option><option value=".25" selected>25%</option><option value=".5">50%</option><option value="1">100%</option></select></label></div>
+</div>
+<p id="compareText"></p>
+<div id="cmpPlot"></div><div id="cmpAxis"></div>
+<p class="note" id="cmpNote"></p>
+</section>
+<details id="mathHelp"><summary>Šta pokazuju ova poređenja?</summary>
+<p>Odaberi datum, sat i stanicu na glavnoj karti. Ovdje prikazujemo prizemno mjerenje na odabranoj gradskoj stanici. Ako si između dva sata, koristimo prethodni puni sat. Ako odabrana lokacija nije stanica, prikazujemo imenovanu stanicu. Praznine ostaju označene. Dugme „Na kartu” otvara prikaz za izabrani sat i stanicu.</p>
+<p><b>Prirodni vjetar.</b> Poređenje prati izmjerene vrijednosti u posljednja tri sata. Vjetar je mjeren na lokaciji navedenoj uz brzinu. Na promjene zagađenja utiču i drugi faktori, uključujući emisije i padavine.</p>
+<p><b>Ventilatori i grijanje.</b> Prikazujemo hipotetičke proračune za čestice. Njima ne mijenjamo izmjerene vrijednosti na karti.</p>
+<p>Zamišljeni prostor je dug 12 km i širok 2 km. Visina sloja u ovom proračunu mijenja njegovu zapreminu, a ne podatke sa žičare. Svaki uređaj ima pretpostavljen protok od 100 m³/s. Postotak uz „Čist zrak” označava dio tog protoka koji stvarno zamijeni zagađeni zrak čistim. Pri 0% isti se zrak samo vrti. Pri 100% simuliramo idealan slučaj u kojem cjelokupni protok donosi zrak bez čestica. Stvarna izmjena nije poznata.</p>
+<p>Za svaki sat posebno računamo <b>C nakon jednog sata = C izmjereno × exp(−Q × 3.600 / V)</b>. V je zapremina u m³, Q je broj uređaja × 100 m³/s × udio izmjene. Za 100 ventilatora, sloj od 150 m i samo čist zrak u protoku rezultat je približno 1% niža koncentracija. Satni učinci se ne sabiraju. To je ilustracija u potpuno izmiješanom prostoru bez novih emisija tokom tog probnog sata. Ne simulira gubitke energije, strujanje oko zgrada, stvarne izvore ni koncentracije u susjednim naseljima. Lokalno se izloženost može čak povećati.</p>
+<p><b>Čistije grijanje.</b> Za poređenje pretpostavljamo da odabrani dio ukupne koncentracije potječe od grijanja i da se taj doprinos prepolovi. Pri udjelu od 40% to daje 20% manje PM₂.₅. Udio je podesiva pretpostavka, jer hemijski sastav ukupnog PM₂.₅ za konkretne sate nije poznat. To je zaseban scenarij trajne promjene izvora. Nije jednosatna intervencija poput primjera s ventilatorima.</p>
+</details>
+<p><b>Najveći prioritet je čistije grijanje kuća.</b> Dok traje inverzija, dim se nakuplja u plitkom sloju iznad naselja. Zamjena ložišta smanjuje količinu dima sa svakim novim satom grijanja. Zaštita prirodnih tokova zraka i čišći saobraćaj dopunjuju tu mjeru.</p>
+<div class="links"><button class="jump" data-part="why">Vjetar i snijeg</button><button class="jump" data-part="fans">Ventilatori</button><button class="jump" data-part="rockets">Rakete i dronovi</button><button class="jump" data-part="todo">Plan za Sarajevo</button></div>
+<h3 id="why">Šta pokazuju mjerenja?</h3>
+<p>U 4.229 zimskih sati s podacima za Otoku i aerodrom, medijan PM₂.₅ na Otoci bio je <b>104 µg/m³</b> uz gotovo miran zrak i <b>9 µg/m³</b> pri vjetru od najmanje 3 m/s. To je razlika od 91%. Promijeni stanicu za poređenje istih vremenskih perioda.</p>
+<section class="experiment">
+<div class="links" id="windPlaces"><button class="jump on">Otoka</button><button class="jump">Ilidža</button><button class="jump">Bjelave</button></div>
+<p class="note">Vjetar na aerodromu i medijan PM₂.₅ u µg/m³</p>
+<div id="windGraph" aria-live="polite"></div>
+<p class="note">Dužina trake predstavlja medijan. Broj sati je ispod svake kategorije vjetra. Svi prikazi imaju istu skalu.</p>
+<a href="arhiva/vjetar.csv" download>Preuzmi 4.229 sati za provjeru · CSV</a>
+</section>
+<p>Vjetar dovodi drugu zračnu masu i pojačava miješanje. Učinak zavisi od smjera vjetra, visine inverzije i kvaliteta zraka koji pristiže. <b>17. januara 2024.</b> između 10 i 15 sati, vjetar je na aerodromu porastao s 0,51 na 3,34 m/s. Na Otoci je PM₂.₅ pao sa 123,2 na 3,1 µg/m³. Tokom tih sati na aerodromu nisu zabilježene padavine.</p>
+<button class="jump" data-event="2024-01-17" data-at="10">▶ Pogledaj promjenu od 10 do 15 sati</button>
+<h3>Može li snijeg ukloniti čestice?</h3>
+<p>Pahulje hvataju dio aerosola i odnose ga na tlo. Snijeg često prati i promjena vremena. Pri prijavljenom snijegu na aerodromu medijan na Otoci bio je <b>14,9 µg/m³</b> tokom 241 sata. Uz kišu ili rosulju bez snijega bio je 26 tokom 375 sati.</p>
+<p>Čak i kada izdvojimo samo vjetar od 1 do ispod 3 m/s, medijan je bio 19,3 uz snijeg (98 sati) i 48,9 bez zabilježenog snijega, kiše ili rosulje (2.074 sata). Ipak, u 15 sati sa snijegom PM₂.₅ je prelazio 75 µg/m³. Na Otoci je 23. januara 2024. u 21 sat dostigao 330,7 µg/m³.</p>
+<button class="jump" data-event="2024-01-23" data-at="21">Otvori večer sa snijegom i smogom</button>
+<details><summary>Kako smo povezali mjerenja</summary>
+<p>Koristili smo validirane satne vrijednosti PM₂.₅ na Otoci u decembru, januaru i februaru od 28. 12. 2023. u 10 do 1. 1. 2026. u 00 sati, gdje je postojao podatak o vjetru. Za druge stanice iz tog uzorka izostavili smo sate bez validiranih podataka. Vrijednosti PM₂.₅ zaokružene su na jednu decimalu prije računanja medijana.</p>
+<p>Izvještaje METAR za LQSA preveli smo u lokalno vrijeme i pridružili satu koji se završava u terminu mjerenja. Računamo prosječnu prijavljenu brzinu u tom satu. Oznaka SN ima prednost nad RA i DZ, pa je uključen i snijeg s kišom. Vrijeme se po naseljima može razlikovati.</p>
+<p>Sati iz iste epizode su povezani. Nismo izdvojili efekte temperature, grijanja, smjera vjetra i prolaska frontova. Iz ove povezanosti ne možemo zaključiti da bi ventilatori snizili PM₂.₅ za 91%.</p>
+<a href="https://zrak.fhmzbih.gov.ba/rpt_data_pollutant.htm" target="_blank">FHMZ</a> · <a href="https://mesonet.agron.iastate.edu/request/download.phtml" target="_blank">IEM, LQSA</a> · <a href="https://doi.org/10.2151/sola.2025-013" target="_blank">Istraživanje uklanjanja čestica snijegom u Japanu</a>
+</details>
+<h3 id="fans">Mogu li ventilatori na krovovima pokrenuti kotlinu?</h3>
+<p>Ventilator može pojačati strujanje u svojoj blizini. Za provjetravanje cijele kotline zagađeni zrak mora izaći, a čistiji ući. Uz vrtloženje između zgrada dio zraka može više puta proći kroz isti ventilator ili prenijeti dim susjedima.</p>
+<section class="experiment">
+<b>Koliko zraka prolazi kroz dolinu?</b>
+<p class="note">Zamisli presjek širine 2 km i potpuno jednoličan vjetar duž doline. Promijeni debljinu sloja i brzinu.</p>
+<label for="thick">Debljina sloja <b id="depthLabel"></b></label><input type="range" min="50" max="400" step="25" value="150" id="thick">
+<label for="flow">Brzina vjetra <b id="speedLabel"></b></label><input type="range" min="0.5" max="5" step="0.5" value="2" id="flow">
+<div id="calc" aria-live="polite"></div>
+<p class="note">Protok je širina × debljina × brzina. Za poređenje smo pretpostavili 100 ventilatora po 100 m³/s, bez gubitaka. Poređenje ne obuhvata impuls, uvlačenje okolnog zraka, potrošnju energije i stvarnu geometriju doline. Iz njega se ne može odrediti broj potrebnih uređaja ni postotak uklonjenih čestica.</p>
+</section>
+<p><b>Mehaničku ventilaciju bih prvenstveno koristio u omeđenim prostorima.</b> Za krovove bi prije ulaganja trebalo pokazati korist modelom strujanja i kontrolisanim mjerenjima na visini disanja, uključujući nizvodna naselja, buku i utrošak energije.</p>
+<p>Veliki vanjski prečišćivači dodaju i filtraciju. Za dva tornja u Delhiju vlasti su izvijestile o smanjenjima od 20% i 13% u krugu do 400 m. Ta lokalna procjena za drugačije uređaje ne pokazuje da se tako može očistiti cijelo Sarajevo. <a target="_blank" href="https://sansad.in/getFile/loksabhaquestions/annex/187/AU437_T2F9Or.pdf?source=pqals">Izvještaj indijskom parlamentu</a></p>
+<h3 id="rockets">Rakete, dronovi i vještačke padavine</h3>
+<p><b>Rakete za izazivanje padavina.</b> Zasijavanje može promijeniti nastanak padavina u pogodnim postojećim oblacima. Tokom vedre, stabilne inverzije takvih oblaka može sasvim nedostajati. U studijama koje je pregledao američki GAO procjene dodatnih padavina bile su 0–20%. Iz toga se ne može procijeniti pad PM₂.₅.</p>
+<p><b>Raspršivanje hemikalija dronovima.</b> Razbijanje magle poboljšava vidljivost u određenim uslovima. Čestice dima i gasovi mogu ostati. Pregledani izvori ne pružaju pouzdanu terensku potvrdu da ovakav tretman sigurno i trajno snižava izloženost stanovnika cijele kotline. Potrebni su dokazi o učinku, procjena udisanja, produkata reakcije i taloženja u vodi i tlu. Dronove bih usmjerio na mjerenja visinskog profila u odobrenom zračnom prostoru.</p>
+<p><b>Vodena maglica.</b> Ciljano vlaženje može smanjiti dizanje krupne prašine na gradilištu. U jednom cestovnom eksperimentu raspršivanje vode u zrak povećalo je masu vodotopivog organskog ugljika u PM₂.₅ za 62–70%. To je samo jedna komponenta. Takav tretman nema dokazanu korist za sarajevski smog.</p>
+<p class="note"><a href="https://public.wmo.int/content/wmo-statement-weather-modification" target="_blank">Svjetska meteorološka organizacija</a> · <a href="https://www.gao.gov/products/gao-25-107328" target="_blank">Pregled dokaza GAO</a> · <a href="https://acp.copernicus.org/articles/23/6775/2023/" target="_blank">Eksperiment s raspršivanjem vode</a></p>
+<h3 id="todo">Šta bi Sarajevo trebalo uraditi prvo?</h3>
+<p><b>1. Smanjiti dim iz domaćinstava.</b> U januaru 2023. sagorijevanje čvrstih goriva doprinosilo je sa 45–54% organskom aerosolu u pretežno stambenim dijelovima izvan centra i sa 35% u centru. Ovo su udjeli u organskom dijelu PM₁. Udio u ukupnoj masi PM₂.₅ razlikuje se po lokaciji i danu.</p>
+<p>Početi od naselja s mnogo individualnih ložišta i visokim večernjim vrijednostima. Finansirati izolaciju i zamjenu peći na ugalj i drva toplotnim pumpama ili priključkom na odgovarajuće daljinsko grijanje. Provjeriti kapacitet mreže i trošak računa. Pomoć usmjeriti prvo domaćinstvima koja bi zbog cijene mogla ponovo ložiti čvrsta goriva.</p>
+<p>U Dublinu je nakon zabrane prodaje uglja prosječna koncentracija crnog dima pala za 70%. Mjeren je drugi pokazatelj i korištena su druga goriva. Sarajevo treba svoj učinak mjeriti lokalno.</p>
+<p class="note"><a href="https://www.sciencedirect.com/science/article/pii/S0160412025007603" target="_blank">Mobilna mjerenja u Sarajevu</a> · <a href="https://mkipgo.ks.gov.ba/aktuelno/informacija-o-realizaciji-pilot-projekta-subvencioniranja-zamjene-pecikotlova-na-ugalj-i" target="_blank">Pilot-projekt KS</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/12401247/" target="_blank">Studija iz Dublina</a></p>
+<p><b>2. Smanjiti izloženost uz ceste.</b> U osmomjesečnoj sarajevskoj kampanji 62% ekvivalentnog crnog ugljika povezano je sa sagorijevanjem tečnih goriva. Prioritet su kontrola vozila s visokim emisijama, brži i češći javni prijevoz i gašenje motora pri čekanju ispred škola. Pratiti NO₂ i crni ugljik uz ceste, a krupniju prašinu uz gradilišta. Za sekundarne čestice potrebna je i saradnja s općinama izvan kotline.</p>
+<p class="note"><a href="https://www.sciencedirect.com/science/article/pii/S0160412026003259" target="_blank">Osmomjesečna kampanja u Sarajevu</a> · <a href="https://documents1.worldbank.org/curated/en/099121024105016254/pdf/P176040-f39e65f5-8265-4964-9d81-6429fa9e53f6.pdf" target="_blank">Projekt Svjetske banke za FBiH</a></p>
+<p><b>3. Sačuvati prirodno strujanje.</b> Kantonalna studija izdvaja Miljacku od Bentbaše do Halilovića i glavnu saobraćajnicu od Marijin Dvora do Stupske petlje. Za nove blokove zgrada ispitati kako utiču na protok pri slabom vjetru iz više smjerova i na koncentracije kod pješaka. Otvoren koridor pomaže kad zrak struji. Pri potpunom zatišju i dalje treba ograničiti emisije.</p>
+<p class="note"><a href="https://metapodaci.ippfbih.gov.ba/srv/api/records/388527e1-0bdc-4d84-88e2-2ce8b5620d62" target="_blank">Studija o urbanim ventilacionim koridorima u Sarajevu</a></p>
+<p><b>4. Zaštititi ljude dok traje epizoda.</b> Školama i vrtićima osigurati filtraciju čestica uz odgovarajuću ventilaciju. HEPA prečišćivač odabrati prema protoku čistog zraka (CADR) i veličini prostorije. Redovno mijenjati filtere i izbjegavati uređaje koji stvaraju ozon. Filter za čestice ne uklanja sve gasove i ne osigurava svjež zrak. Za aktivnosti na otvorenom provjeriti lokalna mjerenja i birati manje prometne rute i sate s nižim koncentracijama.</p>
+<p class="note"><a href="https://www.epa.gov/indoor-air-quality-iaq/guide-air-cleaners-home" target="_blank">EPA o filtraciji</a> · <a href="https://www.who.int/europe/publications/m/item/personal-level-actions-to-reduce-air-pollution-exposure" target="_blank">Preporuke SZO za smanjenje izloženosti</a></p>
+<h3>Kako provjeriti uspjeh?</h3>
+<p>U prvih 90 dana ponovo uspostaviti kontinuirana mjerenja uz žičaru, uporediti senzore s referentnom stanicom te povezati temperaturu i vjetar na više visina. Objavljivati stvarni vrh zagađenog sloja uz raspon nesigurnosti i upozorenja za epizode.</p>
+<p>Za narednu sezonu odabrati dva slična naselja i uvoditi čistije grijanje u fazama. Prije i poslije promjene pratiti večernji PM₂.₅, crni ugljik, NO₂, broj sati s visokim koncentracijama i trošak grijanja. Porediti razlike između naselja uz sličnu temperaturu, vjetar i visinu inverzije. Tako se korist mjere može bolje razdvojiti od blaže ili vjetrovitije sezone.</p>
+</article>
+</dialog>
+<script type="module" src="atlas.js"></script>
+</body></html>
